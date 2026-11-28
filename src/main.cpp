@@ -1,184 +1,142 @@
 #include <Geode/Geode.hpp>
+#include <Geode/ui/Notification.hpp>
 #include <Geode/modify/EditorUI.hpp>
-
-#include "AutoDecorator.hpp"
-#include "DecorationRules.hpp"
+#include <random>
+#include <utility>
+#include <vector>
 
 using namespace geode::prelude;
 
-class $modify(AutoDecoratorEditorUI, EditorUI) {
+namespace {
+	std::mt19937& rng() {
+		static std::mt19937 gen{std::random_device{}()};
+		return gen;
+	}
 
-    struct Fields {
-        std::unique_ptr<AutoDecorator::Decorator> decorator;
-        CCMenu* themeMenu = nullptr;
-    };
-
-    bool init(LevelEditorLayer* levelEditorLayer) {
-
-        if (!EditorUI::init(levelEditorLayer))
-            return false;
-
-        log::info("Auto Decorator: Editor loaded!");
-
-        m_fields->decorator =
-            std::make_unique<AutoDecorator::Decorator>();
-
-        createThemeMenu();
-
-        return true;
-    }
-
-    void createThemeMenu() {
-
-        auto menu = CCMenu::create();
-        menu->setID("auto-decorator-theme-menu"_spr);
-
-        auto title = CCLabelBMFont::create(
-            "THEME",
-            "bigFont.fnt"
-        );
-
-        title->setScale(0.45f);
-        menu->addChild(title);
-
-        auto glow = createThemeButton(
-            "Glow",
-            AutoDecorator::Theme::Glow
-        );
-
-        auto hell = createThemeButton(
-            "Hell",
-            AutoDecorator::Theme::Hell
-        );
-
-        auto tech = createThemeButton(
-            "Tech",
-            AutoDecorator::Theme::Tech
-        );
-
-        auto space = createThemeButton(
-            "Space",
-            AutoDecorator::Theme::Space
-        );
-
-        auto nature = createThemeButton(
-            "Nature",
-            AutoDecorator::Theme::Nature
-        );
-
-        auto fantasy = createThemeButton(
-            "Fantasy",
-            AutoDecorator::Theme::Fantasy
-        );
-
-        auto ice = createThemeButton(
-            "Ice",
-            AutoDecorator::Theme::Ice
-        );
-
-        auto modern = createThemeButton(
-            "Modern",
-            AutoDecorator::Theme::Modern
-        );
-
-        auto minimal = createThemeButton(
-            "Minimal",
-            AutoDecorator::Theme::Minimal
-        );
-
-        menu->addChild(glow);
-        menu->addChild(hell);
-        menu->addChild(tech);
-        menu->addChild(space);
-        menu->addChild(nature);
-        menu->addChild(fantasy);
-        menu->addChild(ice);
-        menu->addChild(modern);
-        menu->addChild(minimal);
-
-        title->setPosition(0, 45);
-
-        glow->setPosition(0, 15);
-        hell->setPosition(0, -15);
-        tech->setPosition(0, -45);
-
-        space->setPosition(100, 15);
-        nature->setPosition(100, -15);
-        fantasy->setPosition(100, -45);
-
-        ice->setPosition(200, 15);
-        modern->setPosition(200, -15);
-        minimal->setPosition(200, -45);
-
-        menu->setPosition(
-            150.0f,
-            CCDirector::sharedDirector()
-                ->getWinSize()
-                .height - 80.0f
-        );
-
-        addChild(menu, 1000);
-
-        m_fields->themeMenu = menu;
-    }
-
-    CCMenuItemSpriteExtra* createThemeButton(
-        char const* name,
-        AutoDecorator::Theme theme
-    ) {
-
-        auto sprite = ButtonSprite::create(
-            name,
-            "goldFont.fnt",
-            "GJ_button_01.png",
-            1.0f
-        );
-
-        sprite->setScale(0.35f);
-
-        auto button = CCMenuItemSpriteExtra::create(
-            sprite,
-            this,
-            menu_selector(
-                AutoDecoratorEditorUI::onThemeSelected
-            )
-        );
-
-        button->setTag(
-            static_cast<int>(theme)
-        );
-
-        return button;
-    }
-
-    void onThemeSelected(CCObject* sender) {
-
-        auto button =
-            static_cast<CCMenuItemSpriteExtra*>(sender);
-
-        if (!button)
-            return;
-
-        auto theme =
-            static_cast<AutoDecorator::Theme>(
-                button->getTag()
-            );
-
-        if (!m_fields->decorator)
-            return;
-
-        m_fields->decorator->setTheme(theme);
-
-        log::info(
-            "Auto Decorator: selected theme '{}'",
-            AutoDecorator::getThemeName(theme)
-        );
-    }
-};
-
-
-$on_mod(Loaded) {
-
-    log::info("Auto Decorator loaded!");
-
+	float randRange(float a, float b) {
+		if (a > b) std::swap(a, b);
+		if (a == b) return a;
+		std::uniform_real_distribution<float> dist(a, b);
+		return dist(rng());
+	}
 }
+
+class $modify(DecoEditorUI, EditorUI) {
+	bool init(LevelEditorLayer* layer) {
+		if (!EditorUI::init(layer)) return false;
+
+		auto menu = CCMenu::create();
+		menu->setID("deco-tools-menu"_spr);
+		menu->setAnchorPoint({0.f, 0.f});
+		menu->setContentSize({0.f, 0.f});
+
+		auto winSize = CCDirector::sharedDirector()->getWinSize();
+		menu->setPosition({winSize.width - 30.f, winSize.height / 2.f + 60.f});
+
+		struct Entry {
+			const char* label;
+			SEL_MenuHandler handler;
+		};
+		Entry entries[] = {
+			{"Rot",  menu_selector(DecoEditorUI::onRandRotate)},
+			{"Scl",  menu_selector(DecoEditorUI::onRandScale)},
+			{"Flip", menu_selector(DecoEditorUI::onRandFlip)},
+			{"All",  menu_selector(DecoEditorUI::onRandAll)},
+		};
+
+		float y = 0.f;
+		for (auto& e : entries) {
+			auto spr = ButtonSprite::create(e.label, 40, true, "bigFont.fnt", "GJ_button_04.png", 30.f, 0.6f);
+			auto btn = CCMenuItemSpriteExtra::create(spr, this, e.handler);
+			btn->setPosition({0.f, y});
+			menu->addChild(btn);
+			y -= 34.f;
+		}
+
+		this->addChild(menu, 100);
+		return true;
+	}
+
+	std::vector<GameObject*> getTargets() {
+		std::vector<GameObject*> out;
+		if (m_selectedObjects && m_selectedObjects->count() > 0) {
+			for (auto obj : CCArrayExt<GameObject*>(m_selectedObjects)) {
+				out.push_back(obj);
+			}
+		} else if (m_selectedObject) {
+			out.push_back(m_selectedObject);
+		}
+		return out;
+	}
+
+	bool checkSelection(std::vector<GameObject*> const& targets) {
+		if (targets.empty()) {
+			Notification::create("Select some deco first", NotificationIcon::Warning, 0.8f)->show();
+			return false;
+		}
+		return true;
+	}
+
+	void applyRotate(std::vector<GameObject*> const& targets) {
+		float range = static_cast<float>(Mod::get()->getSettingValue<double>("rot-range"));
+		for (auto obj : targets) {
+			obj->setRotation(obj->getRotation() + randRange(-range, range));
+		}
+	}
+
+	void applyScale(std::vector<GameObject*> const& targets) {
+		float lo = static_cast<float>(Mod::get()->getSettingValue<double>("scale-min"));
+		float hi = static_cast<float>(Mod::get()->getSettingValue<double>("scale-max"));
+		for (auto obj : targets) {
+			float f = randRange(lo, hi);
+			obj->updateCustomScaleX(obj->m_scaleX * f);
+			obj->updateCustomScaleY(obj->m_scaleY * f);
+		}
+	}
+
+	void applyFlip(std::vector<GameObject*> const& targets) {
+		float chance = static_cast<float>(Mod::get()->getSettingValue<double>("flip-chance"));
+		for (auto obj : targets) {
+			if (randRange(0.f, 1.f) < chance) {
+				obj->setFlipX(!obj->isFlipX());
+			}
+		}
+	}
+
+	void finish(size_t count) {
+		Notification::create(
+			fmt::format("Randomized {} object(s)", count),
+			NotificationIcon::Success, 0.8f
+		)->show();
+	}
+
+	void onRandRotate(CCObject*) {
+		auto t = this->getTargets();
+		if (!this->checkSelection(t)) return;
+		this->applyRotate(t);
+		this->finish(t.size());
+	}
+
+	void onRandScale(CCObject*) {
+		auto t = this->getTargets();
+		if (!this->checkSelection(t)) return;
+		this->applyScale(t);
+		this->finish(t.size());
+	}
+
+	void onRandFlip(CCObject*) {
+		auto t = this->getTargets();
+		if (!this->checkSelection(t)) return;
+		this->applyFlip(t);
+		this->finish(t.size());
+	}
+
+	void onRandAll(CCObject*) {
+		auto t = this->getTargets();
+		if (!this->checkSelection(t)) return;
+		this->applyRotate(t);
+		this->applyScale(t);
+		this->applyFlip(t);
+		this->finish(t.size());
+	}
+};
