@@ -1,47 +1,57 @@
-name: Build Auto Deco Tools
+name: Build Auto Deco
 
 on:
-  push:
   workflow_dispatch:
+  push:
+    branches:
+      - "**"
 
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: Windows
-            os: windows-latest
-            target: Win64
-          - name: macOS
-            os: macos-latest
-            target: MacOS
-          - name: Android64
-            os: ubuntu-latest
-            target: Android64
-          - name: Android32
-            os: ubuntu-latest
-            target: Android32
-          - name: iOS
-            os: macos-latest
-            target: iOS
+        config:
+        - name: Windows
+          os: windows-latest
 
-    name: Build ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+        - name: macOS
+          os: macos-latest
+
+        - name: iOS
+          os: macos-latest
+          target: iOS
+
+        - name: Android32
+          os: ubuntu-latest
+          target: Android32
+
+        - name: Android64
+          os: ubuntu-latest
+          target: Android64
+
+    name: ${{ matrix.config.name }}
+    runs-on: ${{ matrix.config.os }}
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Build Geode mod
-        id: build
+      - name: Build the mod
         uses: geode-sdk/build-geode-mod@main
         with:
-          target: ${{ matrix.target }}
-          sdk: latest
+          combine: true
+          target: ${{ matrix.config.target }}
 
-      - name: Upload Geode mod
-        uses: actions/upload-artifact@v4
+  package:
+    name: Package builds
+    runs-on: ubuntu-latest
+    needs: ['build']
+
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: build
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: AutoDecoTools-${{ matrix.name }}
-          path: ${{ steps.build.outputs.build-output }}/*.geode
+          name: AutoDeco-AllPlatforms
+          path: ${{ steps.build.outputs.build-output }}
