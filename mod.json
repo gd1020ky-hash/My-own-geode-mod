@@ -1,38 +1,90 @@
 {
 	"geode": "v6.0.0",
 	"gd": "2.2091",
-	"version": "v1.0.1",
+	"version": "v1.1.0",
 	"id": "fbmod.vanilla-deco-tools",
-	"name": "auto Deco Tools",
+	"name": "Auto Deco",
 	"developer": "fbmod",
-	"description": "Randomize rotation, scale and flip of selected deco. 100% vanilla-safe.",
+	"description": "One button auto-decoration for the level editor. Adds vanilla decoration around your blocks without touching gameplay.",
 	"settings": {
-		"rot-range": {
+		"density": {
 			"type": "float",
-			"name": "Max Rotation (±°)",
-			"description": "Random rotation is added in the range -value to +value.",
-			"default": 45.0,
+			"name": "Density",
+			"description": "Chance (0-1) that a free spot next to a block gets a decoration.",
+			"default": 0.35,
 			"min": 0.0,
-			"max": 180.0
+			"max": 1.0
+		},
+		"seed": {
+			"type": "int",
+			"name": "Seed",
+			"description": "Same seed + same level = same result. 0 picks a random seed every time.",
+			"default": 0,
+			"min": 0,
+			"max": 999999
+		},
+		"max-objects": {
+			"type": "int",
+			"name": "Max Objects Per Run",
+			"description": "Safety cap so one press cannot flood the level.",
+			"default": 500,
+			"min": 1,
+			"max": 5000
+		},
+		"group-id": {
+			"type": "int",
+			"name": "Generated Group ID",
+			"description": "Every generated object is put in this group, and Clear removes everything in it. Pick a group you do not use for anything else.",
+			"default": 9990,
+			"min": 1,
+			"max": 9999
+		},
+		"top-ids": {
+			"type": "string",
+			"name": "Top Deco IDs",
+			"description": "Object IDs placed on top of blocks (comma separated). Anything that is not pure decoration is removed automatically.",
+			"default": "123,124,125,126,127,128,406,407,408"
+		},
+		"hang-ids": {
+			"type": "string",
+			"name": "Hanging Deco IDs",
+			"description": "Object IDs placed under blocks (comma separated). Anything that is not pure decoration is removed automatically.",
+			"default": "41"
+		},
+		"top-offset": {
+			"type": "float",
+			"name": "Top Offset",
+			"description": "Vertical distance from a block center to the decoration above it.",
+			"default": 27.0,
+			"min": 0.0,
+			"max": 60.0
+		},
+		"hang-offset": {
+			"type": "float",
+			"name": "Hanging Offset",
+			"description": "Vertical distance from a block center to the decoration below it (positive moves it down).",
+			"default": 30.0,
+			"min": 0.0,
+			"max": 60.0
 		},
 		"scale-min": {
 			"type": "float",
-			"name": "Min Scale Multiplier",
+			"name": "Min Scale",
 			"default": 0.8,
-			"min": 0.1,
+			"min": 0.2,
 			"max": 3.0
 		},
 		"scale-max": {
 			"type": "float",
-			"name": "Max Scale Multiplier",
+			"name": "Max Scale",
 			"default": 1.2,
-			"min": 0.1,
+			"min": 0.2,
 			"max": 3.0
 		},
 		"flip-chance": {
 			"type": "float",
 			"name": "Flip Chance",
-			"description": "Chance (0-1) that each object is flipped horizontally.",
+			"description": "Chance (0-1) that a generated object is flipped horizontally.",
 			"default": 0.5,
 			"min": 0.0,
 			"max": 1.0
