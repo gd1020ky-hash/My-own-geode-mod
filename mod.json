@@ -1,11 +1,41 @@
 {
-    "geode": "v5.10.0",
-    "gd": {
-        "android": "2.2.144"
-    },
-    "id": "geometrydashpro.auto-decorator",
-    "name": "Auto Decorator",
-    "version": "v1.0.0",
-    "developer": "geometrydashpro",
-    "description": "AI Automatically decorates Geometry Dash levels for you."
+	"geode": "v6.0.0",
+	"gd": "2.2091",
+	"version": "v1.0.1",
+	"id": "fbmod.vanilla-deco-tools",
+	"name": "auto Deco Tools",
+	"developer": "fbmod",
+	"description": "Randomize rotation, scale and flip of selected deco. 100% vanilla-safe.",
+	"settings": {
+		"rot-range": {
+			"type": "float",
+			"name": "Max Rotation (±°)",
+			"description": "Random rotation is added in the range -value to +value.",
+			"default": 45.0,
+			"min": 0.0,
+			"max": 180.0
+		},
+		"scale-min": {
+			"type": "float",
+			"name": "Min Scale Multiplier",
+			"default": 0.8,
+			"min": 0.1,
+			"max": 3.0
+		},
+		"scale-max": {
+			"type": "float",
+			"name": "Max Scale Multiplier",
+			"default": 1.2,
+			"min": 0.1,
+			"max": 3.0
+		},
+		"flip-chance": {
+			"type": "float",
+			"name": "Flip Chance",
+			"description": "Chance (0-1) that each object is flipped horizontally.",
+			"default": 0.5,
+			"min": 0.0,
+			"max": 1.0
+		}
+	}
 }
