@@ -1,4 +1,4 @@
-name: Build AutoDecorator
+name: Build Auto Deco Tools
 
 on:
   push:
@@ -6,7 +6,28 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            target: Win64
+          - name: macOS
+            os: macos-latest
+            target: MacOS
+          - name: Android64
+            os: ubuntu-latest
+            target: Android64
+          - name: Android32
+            os: ubuntu-latest
+            target: Android32
+          - name: iOS
+            os: macos-latest
+            target: iOS
+
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
 
     steps:
       - name: Checkout
@@ -16,11 +37,11 @@ jobs:
         id: build
         uses: geode-sdk/build-geode-mod@main
         with:
-          target: Android64
-          sdk: given
+          target: ${{ matrix.target }}
+          sdk: latest
 
       - name: Upload Geode mod
         uses: actions/upload-artifact@v4
         with:
-          name: AutoDecorator-Android64
+          name: AutoDecoTools-${{ matrix.name }}
           path: ${{ steps.build.outputs.build-output }}/*.geode
